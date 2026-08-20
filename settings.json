@@ -1,0 +1,46 @@
+{
+  "cities": [
+    {
+      "name": "New York",
+      "aliases": ["nyc"],
+      "latitude": 40.7128,
+      "longitude": -74.0060
+    },
+    {
+      "name": "London",
+      "aliases": [],
+      "latitude": 51.5074,
+      "longitude": -0.1278
+    },
+    {
+      "name": "Tokyo",
+      "aliases": [],
+      "latitude": 35.6762,
+      "longitude": 139.6503
+    },
+    {
+      "name": "Paris",
+      "aliases": [],
+      "latitude": 48.8566,
+      "longitude": 2.3522
+    },
+    {
+      "name": "Sydney",
+      "aliases": [],
+      "latitude": -33.8688,
+      "longitude": 151.2093
+    },
+    {
+      "name": "Los Angeles",
+      "aliases": ["la"],
+      "latitude": 34.0522,
+      "longitude": -118.2437
+    },
+    {
+      "name": "Hyderabad",
+      "aliases": ["hyd"],
+      "latitude": 17.3850,
+      "longitude": 78.4867
+    }
+  ]
+}
