@@ -1,6 +1,4 @@
 use serde::{Deserialize, Serialize};
-use std::fs;
-use std::path::PathBuf;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct SelectedCity {
@@ -9,35 +7,32 @@ pub struct SelectedCity {
     pub longitude: f64,
 }
 
-fn get_state_file() -> PathBuf {
-    PathBuf::from("state.json")
+// The app only ever runs compiled to wasm32 (served via `dx serve`), where
+// this uses the browser's localStorage. The native fallback below exists
+// solely so `cargo test --lib` (and any other native tooling) can still
+// compile this module without pulling in wasm-only web-sys bindings.
+
+#[cfg(target_arch = "wasm32")]
+const STORAGE_KEY: &str = "weather_dashboard_selected_city";
+
+#[cfg(target_arch = "wasm32")]
+pub fn save_city(city: &SelectedCity) -> Result<(), String> {
+    use gloo_storage::{LocalStorage, Storage};
+    LocalStorage::set(STORAGE_KEY, city).map_err(|e| e.to_string())
 }
 
-pub fn save_city(city: &SelectedCity) -> Result<(), Box<dyn std::error::Error>> {
-    let file_path = get_state_file();
-    log::info!("Saving city to: {:?}", file_path);
-
-    if let Some(parent) = file_path.parent() {
-        fs::create_dir_all(parent)?;
-    }
-
-    let json = serde_json::to_string_pretty(city)?;
-    log::info!("Writing JSON: {}", json);
-    fs::write(&file_path, json)?;
-    log::info!("City saved successfully!");
-
-    Ok(())
+#[cfg(target_arch = "wasm32")]
+pub fn load_city() -> Result<SelectedCity, String> {
+    use gloo_storage::{LocalStorage, Storage};
+    LocalStorage::get(STORAGE_KEY).map_err(|e| e.to_string())
 }
 
-pub fn load_city() -> Result<SelectedCity, Box<dyn std::error::Error>> {
-    let file_path = get_state_file();
+#[cfg(not(target_arch = "wasm32"))]
+pub fn save_city(_city: &SelectedCity) -> Result<(), String> {
+    Err("City persistence requires a browser (wasm32) build".to_string())
+}
 
-    if !file_path.exists() {
-        return Err("State file not found".into());
-    }
-
-    let json = fs::read_to_string(file_path)?;
-    let city = serde_json::from_str(&json)?;
-
-    Ok(city)
+#[cfg(not(target_arch = "wasm32"))]
+pub fn load_city() -> Result<SelectedCity, String> {
+    Err("City persistence requires a browser (wasm32) build".to_string())
 }

@@ -25,10 +25,20 @@ pub struct OpenWeatherClient {
 
 impl OpenWeatherClient {
     pub fn new(api_key: String) -> Self {
+        // reqwest's wasm (browser fetch-based) client doesn't support a
+        // request timeout; only apply one on native builds/tests.
+        #[cfg(not(target_arch = "wasm32"))]
+        let http_client = Client::builder()
+            .timeout(std::time::Duration::from_secs(10))
+            .build()
+            .unwrap_or_else(|_| Client::new());
+        #[cfg(target_arch = "wasm32")]
+        let http_client = Client::new();
+
         Self {
             api_key,
             base_url: "https://api.openweathermap.org/data/2.5".to_string(),
-            http_client: Client::new(),
+            http_client,
         }
     }
 
@@ -98,5 +108,60 @@ impl OpenWeatherClient {
             observed_at: Utc::now(),
             metrics,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::{Coord, Main, Rain};
+
+    #[test]
+    fn converts_response_without_rain_to_zero_mm() {
+        let client = OpenWeatherClient::new("test-key".to_string());
+        let data = OpenWeatherResponse {
+            coord: Coord { lat: 1.0, lon: 2.0 },
+            main: Main {
+                temp: 20.0,
+                humidity: 55.0,
+            },
+            rain: None,
+            name: "Testville".to_string(),
+        };
+
+        let sample = client.convert_response(data);
+
+        assert_eq!(sample.metrics.len(), 3);
+        let rainfall = sample
+            .metrics
+            .iter()
+            .find(|m| m.kind == MetricKind::Rainfall)
+            .expect("rainfall metric should be present even without rain");
+        assert_eq!(rainfall.value, 0.0);
+    }
+
+    #[test]
+    fn converts_response_with_rain() {
+        let client = OpenWeatherClient::new("test-key".to_string());
+        let data = OpenWeatherResponse {
+            coord: Coord { lat: 1.0, lon: 2.0 },
+            main: Main {
+                temp: 20.0,
+                humidity: 55.0,
+            },
+            rain: Some(Rain {
+                one_hour: Some(3.2),
+            }),
+            name: "Testville".to_string(),
+        };
+
+        let sample = client.convert_response(data);
+
+        let rainfall = sample
+            .metrics
+            .iter()
+            .find(|m| m.kind == MetricKind::Rainfall)
+            .expect("rainfall metric should be present");
+        assert_eq!(rainfall.value, 3.2);
     }
 }

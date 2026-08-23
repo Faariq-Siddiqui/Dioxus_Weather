@@ -1,11 +1,5 @@
-[web]
-# Web app configuration
-app_title = "Weather Dashboard"
-input_path = "index.html"
-output_path = "dist"
-proxy = [
-  { backend = "http://localhost:8080" }
-]
+[application]
+name = "weather_dashboard"
 
 [web.app]
 title = "🌤️ Weather Dashboard"

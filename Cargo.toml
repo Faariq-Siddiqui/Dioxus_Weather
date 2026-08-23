@@ -4,37 +4,45 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-# Web UI Framework
-dioxus = { version = "0.7", features = ["desktop"] }
+# Web (WASM) UI framework, served locally via `dx serve`
+dioxus = { version = "0.7", features = ["web"] }
 dioxus-logger = "0.4"
-
-# Backend Server
-axum = "0.7"
-tokio = { version = "1", features = ["full"] }
-tower = "0.4"
-tower-http = { version = "0.5", features = ["trace", "cors"] }
 
 # Serialization
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 
-# HTTP Client
+# HTTP Client (uses the browser fetch API when compiled for wasm32)
 reqwest = { version = "0.11", features = ["json"] }
 
-# DateTime
-chrono = { version = "0.4", features = ["serde"] }
+# DateTime ("wasmbind" makes Utc::now() use the JS Date API on wasm32)
+chrono = { version = "0.4", features = ["serde", "wasmbind"] }
 
 # Logging
 log = "0.4"
-tracing = "0.1"
-tracing-subscriber = "0.3"
-
-# Config/Environment
-dotenvy = "0.15"
 
 # Error handling
-anyhow = "1.0"
 thiserror = "1.0"
 
-# Directory paths
-dirs = "5.0"
+# Browser-only APIs, needed by the UI (main.rs/app.rs/persistence.rs).
+# Scoped to wasm32 so a native `cargo test --lib` never has to build them.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+gloo-timers = { version = "0.3", features = ["futures"] }
+gloo-storage = "0.3"
+web-time = "1"
+# Reads window.location.origin so a root-relative asset path can be turned
+# into the absolute URL reqwest requires (it can't resolve relative URLs
+# against the page the way a browser's own `fetch()` does).
+web-sys = { version = "0.3", features = ["Window", "Location"] }
+
+# Reads .env at compile time and re-exports values as `cargo:rustc-env` so
+# the WASM build can bake them in with `env!`/`option_env!` (a browser has
+# no process environment or filesystem to read `.env` from at runtime).
+[build-dependencies]
+dotenvy = "0.15"
+
+# Only needed by `examples/test_fetch.rs`, a native smoke-test binary for
+# the OpenWeather client — not part of the shipped web app.
+[dev-dependencies]
+dotenvy = "0.15"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

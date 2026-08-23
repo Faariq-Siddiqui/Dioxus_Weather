@@ -1,25 +1,16 @@
 use dioxus::prelude::*;
+use weather_dashboard::models::{MetricKind, Unit};
 
 #[component]
-pub fn MetricCard(kind: String, value: f64, unit: String) -> Element {
-    let (icon, label) = get_metric_display(&kind);
+pub fn MetricCard(kind: MetricKind, value: f64, unit: Unit) -> Element {
     let formatted_value = format!("{:.1}", value);
 
     rsx! {
         div { class: "metric-card",
-            div { class: "metric-icon", "{icon}" }
-            div { class: "metric-label", "{label}" }
+            div { class: "metric-icon", "{kind.icon()}" }
+            div { class: "metric-label", "{kind.label()}" }
             div { class: "metric-value", "{formatted_value}" }
-            div { class: "metric-unit", "{unit}" }
+            div { class: "metric-unit", "{unit.symbol()}" }
         }
-    }
-}
-
-fn get_metric_display(kind: &str) -> (&'static str, &'static str) {
-    match kind {
-        "Temperature" => ("🌡️", "Temperature"),
-        "Humidity" => ("💧", "Humidity"),
-        "Rainfall" => ("🌧️", "Rainfall"),
-        _ => ("📊", "Unknown"),
     }
 }

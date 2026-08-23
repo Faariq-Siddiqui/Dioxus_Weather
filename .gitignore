@@ -1,5 +1,7 @@
 /target
+/dist
 /.claude
 /.vscode
 /.env
+/assets/config.json
 state.json

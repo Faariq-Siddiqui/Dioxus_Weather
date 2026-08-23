@@ -6,7 +6,7 @@
     <meta name="description" content="Live weather data from OpenWeather API">
     <meta name="theme-color" content="#667eea">
 
-    <title>🌤️ Weather Dashboard</title>
+    <title></title>
 
     <style>
         * {
@@ -27,43 +27,20 @@
             background: #0f0f23;
         }
 
-        #app {
+        #main {
             width: 100%;
             height: 100%;
-        }
-
-        /* Loading screen */
-        .loader {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            color: white;
-            font-size: 1.5rem;
-        }
-
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 4px solid rgba(255, 255, 255, 0.3);
-            border-top: 4px solid white;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-bottom: 20px;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
         }
     </style>
 </head>
 <body>
-    <div id="app">
-        <div class="loader">
-            <div class="spinner"></div>
-            <p>Loading Weather Dashboard...</p>
-        </div>
-    </div>
+    <!--
+      Dioxus mounts by appending into #main rather than replacing its
+      children, so any placeholder markup put inside it would stay stuck
+      on screen underneath the real app permanently. Leave it empty — the
+      dark body background above already avoids a white flash during the
+      brief WASM load.
+    -->
+    <div id="main"></div>
 </body>
 </html>
